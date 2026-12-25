@@ -24,6 +24,11 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
+if __package__:
+    from .dataset_io import write_dataset
+else:
+    from dataset_io import write_dataset
+
 PATH = "data/ghosts.json"
 RDAP_URL = "https://rdap.org/domain/%s"
 RATE_LIMIT_S = 1.0
@@ -88,8 +93,7 @@ def main():
     if not args.dry_run:
         if counts["registered"] + counts["available"] + counts["unknown"] > 0:
             data.setdefault("meta", {})["rdap_checked_at"] = now
-        with open(PATH, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2, ensure_ascii=False)
+        write_dataset(PATH, data)
     print(f"done: {counts} (checked_at={now})")
 
 
