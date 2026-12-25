@@ -11,6 +11,8 @@ class RdapDomainTests(unittest.TestCase):
         urlopen.return_value.__enter__.return_value.status = 200
         for domain, expected in (
             ("bücher.de", "xn--bcher-kva.de"),
+            ("straße.de", "xn--strae-oqa.de"),
+            ("ς.gr", "xn--3xa.gr"),
             ("例子。测试", "xn--fsqu00a.xn--0zwm56d"),
             ("xn--bcher-kva.de", "xn--bcher-kva.de"),
             ("example.org", "example.org"),
