@@ -51,6 +51,24 @@ If Playwright or Chromium live somewhere unusual, set `PW_MODULE` (a path to
 the `playwright` package) and `CHROMIUM_PATH` (a browser binary). The tooling
 in `tests/pwcheck` is for testing only; the site has no dependencies.
 
+## Offline demo with synthetic data
+
+To try search and risk filters without the leaderboard, serve a temporary
+copy with two fictional `.example` listings. All values, including registration
+statuses, are invented. The production validator intentionally rejects this
+fixture. Run from the repository root:
+
+```bash
+python3 -m unittest discover -s tests -p test_demo.py
+demo=$(mktemp -d) &&
+  mkdir "$demo/data" &&
+  cp -R index.html favicon.svg assets "$demo/" &&
+  cp tests/fixtures/demo.json "$demo/data/ghosts.json" &&
+  python3 -m http.server 8000 --bind 127.0.0.1 --directory "$demo"
+```
+
+Open http://127.0.0.1:8000 and search for `lantern`. Stop with Ctrl+C.
+
 ## What's in here
 
 | Path | What it is |

@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "window": "2026-10-01 to 2026-10-31",
+    "ghost_count": 2,
+    "sample": true,
+    "rdap_checked_at": "2026-10-31T12:00:00Z"
+  },
+  "ghosts": [
+    {
+      "domain": "lantern.example",
+      "tld": ".example",
+      "first_seen": "2026-10-10",
+      "last_seen": "2026-10-29",
+      "days_on_board": 20,
+      "days_missing": 2,
+      "last_rank": 6,
+      "last_score": 84,
+      "age_years": 8,
+      "risk": "Low risk",
+      "last_price": "$40",
+      "last_ends": "Oct 31, 2026",
+      "backlinks": "350",
+      "history": "Synthetic demo listing",
+      "rdap_status": "registered",
+      "rdap_checked_at": "2026-10-31T12:00:00Z"
+    },
+    {
+      "domain": "cauldron.example",
+      "tld": ".example",
+      "first_seen": "2026-10-10",
+      "last_seen": "2026-10-12",
+      "days_on_board": 3,
+      "days_missing": 19,
+      "last_rank": 31,
+      "last_score": 48,
+      "age_years": 2,
+      "risk": "High risk",
+      "last_price": "$15",
+      "last_ends": "Oct 31, 2026",
+      "backlinks": "12",
+      "history": "Synthetic demo listing",
+      "rdap_status": "unknown",
+      "rdap_checked_at": "2026-10-31T12:00:00Z"
+    }
+  ]
+}
