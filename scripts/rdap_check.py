@@ -9,7 +9,7 @@ was checked, so the meta value always equals the latest ghost snapshot).
 
 Rules (see data/DATA-README.md):
   - 1 request per second, 10s timeout, one retry on network error.
-  - Skips ghosts whose snapshot is less than 24h old (unless --force).
+  - Skips ghosts with a saved status less than 24h old (unless --force).
   - Never runs in the browser; the app ships this snapshot only.
   - stdlib only. No API keys.
 
@@ -74,7 +74,7 @@ def main():
     for i, g in enumerate(ghosts):
         if args.limit and i >= args.limit:
             break
-        if not args.force and fresh(g.get("rdap_checked_at", "")):
+        if not args.force and g.get("rdap_status") and fresh(g.get("rdap_checked_at", "")):
             counts["skipped"] += 1
             continue
         status = check(g["domain"])
