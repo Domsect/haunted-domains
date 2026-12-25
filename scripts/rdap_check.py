@@ -4,8 +4,7 @@
 For each ghost, queries https://rdap.org/domain/<domain> once:
   HTTP 200 -> registered, HTTP 404 -> available, anything else -> unknown.
 Writes rdap_status + rdap_checked_at back into the file, in place, and sets
-meta.rdap_checked_at to the same run timestamp (only when at least one ghost
-was checked, so the meta value always equals the latest ghost snapshot).
+meta.rdap_checked_at to the latest saved snapshot when any ghost was checked.
 
 Rules (see data/DATA-README.md):
   - 1 request per second, 10s timeout, one retry on network error.
@@ -88,7 +87,11 @@ def main():
 
     if not args.dry_run:
         if counts["registered"] + counts["available"] + counts["unknown"] > 0:
-            data.setdefault("meta", {})["rdap_checked_at"] = now
+            # A limited run can leave later UTC snapshots untouched.
+            stamps = (g.get("rdap_checked_at") for g in ghosts)
+            data.setdefault("meta", {})["rdap_checked_at"] = max(
+                stamp for stamp in stamps if isinstance(stamp, str)
+            )
         with open(PATH, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
     print(f"done: {counts} (checked_at={now})")
