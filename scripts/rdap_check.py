@@ -19,10 +19,13 @@ Usage:
 
 import argparse
 import json
+import re
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
+from encodings.idna import nameprep
 
 PATH = "data/ghosts.json"
 RDAP_URL = "https://rdap.org/domain/%s"
@@ -30,10 +33,30 @@ RATE_LIMIT_S = 1.0
 TIMEOUT_S = 10
 
 
+def ascii_label(label):
+    label = unicodedata.normalize("NFC", "".join(map(str.lower, label)))
+    if label.isascii():
+        return label
+    # IDNA 2003 folds sharp s and final sigma into different DNS names.
+    folded = label.replace("ß", "ss").replace("ς", "σ")
+    if nameprep(label) != folded or label.startswith("xn--"):
+        raise UnicodeError("ambiguous label")
+    if folded != label:
+        return "xn--" + label.encode("punycode").decode("ascii")
+    return label.encode("idna").decode("ascii")
+
+
 def check(domain):
     """Return 'registered', 'available', or 'unknown' for one domain."""
+    try:
+        labels = re.split(r"[.。．｡]", domain)
+        ascii_domain = ".".join(map(ascii_label, labels))
+    except UnicodeError:
+        return "unknown"
+    if not re.fullmatch(r"[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63})*\.?", ascii_domain):
+        return "unknown"
     req = urllib.request.Request(
-        RDAP_URL % domain, headers={"Accept": "application/json"}
+        RDAP_URL % ascii_domain, headers={"Accept": "application/json"}
     )
     for _ in range(2):
         try:
