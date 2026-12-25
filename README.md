@@ -27,6 +27,10 @@ saved registration snapshot, with its `checked_at` time, to every ghost. The
 export query and its paging steps, the definition of a ghost, the snapshot
 method and the data rules are in [`data/DATA-README.md`](data/DATA-README.md).
 
+Run `python3 scripts/tld_report.py` to count local ghost records by TLD offline.
+The tab-separated report lists the most common TLDs first, breaking ties
+alphabetically.
+
 ## Run it and check it
 
 The site is static, with no build step. Serve the folder and open it:
