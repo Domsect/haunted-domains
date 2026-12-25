@@ -27,6 +27,13 @@ saved registration snapshot, with its `checked_at` time, to every ghost. The
 export query and its paging steps, the definition of a ghost, the snapshot
 method and the data rules are in [`data/DATA-README.md`](data/DATA-README.md).
 
+## Look up one record offline
+
+Run `python3 scripts/lookup_ghost.py example.test [path/to/ghosts.json]`
+to print one JSON record from the local dataset (default: `data/ghosts.json`).
+The full domain must match, ignoring case. A miss exits with status 1
+and leaves stdout empty; input errors exit with status 2.
+
 ## Run it and check it
 
 The site is static, with no build step. Serve the folder and open it:
