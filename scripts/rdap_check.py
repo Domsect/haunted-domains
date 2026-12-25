@@ -19,6 +19,7 @@ Usage:
 
 import argparse
 import json
+import re
 import time
 import urllib.error
 import urllib.request
@@ -32,8 +33,15 @@ TIMEOUT_S = 10
 
 def check(domain):
     """Return 'registered', 'available', or 'unknown' for one domain."""
+    try:
+        ascii_domain = domain.encode("idna").decode("ascii").lower()
+    except UnicodeError:
+        return "unknown"
+    # IDNA can map Unicode punctuation to URL delimiters.
+    if not re.fullmatch(r"[a-z0-9.-]+", ascii_domain):
+        return "unknown"
     req = urllib.request.Request(
-        RDAP_URL % domain, headers={"Accept": "application/json"}
+        RDAP_URL % ascii_domain, headers={"Accept": "application/json"}
     )
     for _ in range(2):
         try:
