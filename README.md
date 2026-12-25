@@ -27,6 +27,15 @@ saved registration snapshot, with its `checked_at` time, to every ghost. The
 export query and its paging steps, the definition of a ghost, the snapshot
 method and the data rules are in [`data/DATA-README.md`](data/DATA-README.md).
 
+### Offline rank histogram
+
+Run `python3 scripts/rank_histogram.py` to count ghosts by their last seen
+rank in `data/ghosts.json`, or pass another local JSON path. The output is
+a JSON object with counts only, including empty bins. Each positive integer
+`last_rank` falls into one inclusive range: 1–10, 11–20, 21–30, 31–40,
+41–50, 51–60, or 61+. Missing or invalid ranks stop the report without
+printing any records.
+
 ## Run it and check it
 
 The site is static, with no build step. Serve the folder and open it:
