@@ -51,7 +51,8 @@ def check(domain):
 def fresh(stamp, max_age_h=24):
     try:
         dt = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-        return (datetime.now(timezone.utc) - dt).total_seconds() < max_age_h * 3600
+        age_s = (datetime.now(timezone.utc) - dt).total_seconds()
+        return 0 <= age_s < max_age_h * 3600
     except Exception:
         return False
 
