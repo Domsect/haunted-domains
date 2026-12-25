@@ -31,6 +31,11 @@ import csv
 import json
 import sys
 
+if __package__:
+    from .dataset_io import write_dataset
+else:
+    from dataset_io import write_dataset
+
 OUT = "data/ghosts.json"
 
 REQUIRED = [
@@ -152,8 +157,7 @@ def main(paths):
         "sample": False,
         "rdap_checked_at": "",
     }
-    with open(OUT, "w", encoding="utf-8") as f:
-        json.dump({"meta": meta, "ghosts": ghosts}, f, indent=2, ensure_ascii=False)
+    write_dataset(OUT, {"meta": meta, "ghosts": ghosts})
     print(f"wrote {OUT}: {len(ghosts)} ghosts, window {meta['window']}")
 
 
