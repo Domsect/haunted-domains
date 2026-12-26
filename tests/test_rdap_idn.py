@@ -22,6 +22,19 @@ class RdapDomainTests(unittest.TestCase):
                 request = urlopen.call_args.args[0]
                 self.assertEqual(request.full_url, "https://rdap.org/domain/" + expected)
 
+    def test_nfc_and_nfd_spellings_use_the_same_request_url(self, urlopen):
+        urlopen.return_value.__enter__.return_value.status = 200
+        spellings = {
+            "NFC": "l\u00fanacove.example",
+            "NFD": "lu\u0301nacove.example",
+        }
+        for form, domain in spellings.items():
+            with self.subTest(form=form):
+                self.assertEqual(rdap_check.check(domain), "registered")
+
+        urls = [call.args[0].full_url for call in urlopen.call_args_list]
+        self.assertEqual(urls, ["https://rdap.org/domain/xn--lnacove-61a.example"] * 2)
+
     def test_unicode_domain_not_found(self, urlopen):
         urlopen.side_effect = HTTPError("", 404, "Not Found", {}, None)
         self.assertEqual(rdap_check.check("bücher.de"), "available")
