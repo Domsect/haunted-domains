@@ -30,6 +30,44 @@ absent from the latest board is listed, with `days_missing` shown, tiered
 by recency in the UI (fresh < 7 days, cold 7–30 days, ancient > 30 days —
 tiers are display buckets, not claims about the domain).
 
+## Reading observation dates offline
+
+`first_seen` and `last_seen` are the earliest and latest board appearances
+**within the snapshot**, not the start and end of a domain's life. Subtract
+the dates for elapsed calendar days. Add one to count both endpoint dates.
+Neither number tells you how often the domain appeared: use `days_on_board`
+for that count.
+
+Suppose a synthetic snapshot has `meta.window` set to
+`2024-02-27 to 2024-03-03`. A domain appeared only on February 28 and March 1.
+Two days elapsed between sightings, but the span covers three dates, including
+February 29. With `days_on_board = 2`, there was one gap day. In longer spans
+the count alone may not tell you which dates were skipped.
+
+```pycon
+>>> from datetime import date
+>>> def observation_days(first_seen, last_seen, window_end):
+...     first, last, end = map(date.fromisoformat, (first_seen, last_seen, window_end))
+...     elapsed = (last - first).days
+...     return elapsed, elapsed + 1, (end - last).days
+>>> # Elapsed days, inclusive span, days_missing
+>>> observation_days("2024-02-28", "2024-03-01", "2024-03-03")
+(2, 3, 2)
+>>> # A single sighting the day before the final board
+>>> observation_days("2024-03-02", "2024-03-02", "2024-03-03")
+(0, 1, 1)
+
+```
+
+`days_missing` counts from the day **after** `last_seen` through the end of
+`meta.window` (March 2 and 3 in the first example), not through today.
+Opening the same file later won't change it. These dates cannot establish
+exact hours off the board, why the domain disappeared, or whether it returned
+after the window closed.
+
+Run both examples offline from the repository root:
+`python3 -m doctest data/DATA-README.md`.
+
 ## Export query (run in Supabase SQL Editor, download as CSV)
 
 The SQL Editor caps a result at 100 rows, so the query is run in pages.
